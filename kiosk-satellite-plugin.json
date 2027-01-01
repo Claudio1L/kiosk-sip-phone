@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "kiosk-sip-phone",
+  "name": "Kiosk SIP Phone",
+  "version": "1.0.0",
+  "minAndroidSdk": 24,
+  "entryClass": "de.eibelucas.kiosksip.nativephone.NativePhonePlugin",
+  "description": "SIP phone with quick dial and optional Kiosk Satellite intercom audio. Derived from Kiosk-Satellite-SIP and Kiosk Phone.",
+  "author": "Kiosk SIP Phone contributors",
+  "license": "Apache-2.0",
+  "capabilities": [
+    "overlay",
+    "host.read",
+    "host.control"
+  ],
+  "settings": [
+    {
+      "key": "audioPath",
+      "title": "Percorso audio",
+      "type": "select",
+      "default": "Android",
+      "options": [
+        "Android",
+        "Interfono sperimentale"
+      ],
+      "group": "Interfono sperimentale",
+      "description": "Il percorso interfono richiede interfono attivo e una seconda risposta sul kiosk."
+    },
+    {
+      "key": "intercomKey",
+      "title": "Chiave interfono",
+      "type": "secret",
+      "default": "",
+      "group": "Interfono sperimentale",
+      "description": "La stessa chiave configurata nell'interfono di questo kiosk."
+    },
+    {
+      "key": "intercomPort",
+      "title": "Porta amministrazione kiosk",
+      "type": "string",
+      "default": "2324",
+      "group": "Interfono sperimentale"
+    },
+    {
+      "key": "microphoneSource",
+      "title": "Modalità microfono",
+      "type": "select",
+      "default": "Comunicazione",
+      "options": [
+        "Comunicazione",
+        "Riconoscimento voce",
+        "Microfono standard"
+      ],
+      "group": "Audio",
+      "description": "Sorgente audio Android usata durante le chiamate. Cambiare modalità può influire su volume, rumore ed eco."
+    },
+    {
+      "key": "microphoneGain",
+      "title": "Guadagno microfono (%)",
+      "type": "string",
+      "default": "100",
+      "group": "Audio",
+      "description": "Volume della voce inviata: da 100 a 400. 100 = normale, 200 = doppio. Valori troppo alti possono causare distorsione."
+    },
+    {
+      "key": "ringVolume",
+      "title": "Incoming ringtone volume",
+      "type": "string",
+      "default": "100",
+      "group": "Advanced",
+      "description": "Ringtone level from 0 to 100. Android ringtone and device volume still apply."
+    },
+    {
+      "key": "server",
+      "title": "SIP server",
+      "type": "string",
+      "default": "",
+      "group": "Device registration",
+      "description": "Provider or PBX IPv4 address or hostname. RTP audio must come from the resolved server address."
+    },
+    {
+      "key": "port",
+      "title": "SIP server port",
+      "type": "string",
+      "default": "5070",
+      "group": "Device registration",
+      "description": "UDP signalling port of the SIP provider or PBX."
+    },
+    {
+      "key": "extension",
+      "title": "SIP username",
+      "type": "string",
+      "default": "100",
+      "group": "Device registration",
+      "description": "Numeric SIP username or extension (1 to 79 digits)."
+    },
+    {
+      "key": "password",
+      "title": "SIP password",
+      "type": "secret",
+      "default": "",
+      "group": "Device registration",
+      "description": "Password for the SIP username or extension."
+    },
+    {
+      "key": "localPort",
+      "title": "Local SIP port",
+      "type": "string",
+      "default": "5090",
+      "group": "Advanced"
+    },
+    {
+      "key": "side",
+      "title": "Screen side",
+      "type": "select",
+      "default": "right",
+      "options": [
+        "right",
+        "left"
+      ],
+      "group": "Phone button"
+    },
+    {
+      "key": "bottomOffset",
+      "title": "Bottom offset (dp)",
+      "type": "string",
+      "default": "88",
+      "group": "Phone button",
+      "description": "Distance from the bottom screen edge, in dp; range 12–300."
+    },
+    {
+      "key": "language",
+      "title": "Language",
+      "type": "select",
+      "default": "English",
+      "options": [
+        "English",
+        "Deutsch"
+      ],
+      "group": "Phone button",
+      "description": "Language of the dialer, call controls and runtime status. Plugin settings use English."
+    },
+    {
+      "key": "quickName1",
+      "title": "Contatto rapido 1 - nome",
+      "type": "string",
+      "default": "",
+      "group": "Contatti rapidi",
+      "description": "Nome da mostrare sul pulsante."
+    },
+    {
+      "key": "quickNumber1",
+      "title": "Contatto rapido 1 - numero",
+      "type": "string",
+      "default": "",
+      "group": "Contatti rapidi",
+      "description": "Numero telefonico; lascia vuoto per nascondere il pulsante."
+    },
+    {
+      "key": "quickName2",
+      "title": "Contatto rapido 2 - nome",
+      "type": "string",
+      "default": "",
+      "group": "Contatti rapidi",
+      "description": "Nome da mostrare sul pulsante."
+    },
+    {
+      "key": "quickNumber2",
+      "title": "Contatto rapido 2 - numero",
+      "type": "string",
+      "default": "",
+      "group": "Contatti rapidi",
+      "description": "Numero telefonico; lascia vuoto per nascondere il pulsante."
+    },
+    {
+      "key": "quickName3",
+      "title": "Contatto rapido 3 - nome",
+      "type": "string",
+      "default": "",
+      "group": "Contatti rapidi",
+      "description": "Nome da mostrare sul pulsante."
+    },
+    {
+      "key": "quickNumber3",
+      "title": "Contatto rapido 3 - numero",
+      "type": "string",
+      "default": "",
+      "group": "Contatti rapidi",
+      "description": "Numero telefonico; lascia vuoto per nascondere il pulsante."
+    },
+    {
+      "key": "quickName4",
+      "title": "Contatto rapido 4 - nome",
+      "type": "string",
+      "default": "",
+      "group": "Contatti rapidi",
+      "description": "Nome da mostrare sul pulsante."
+    },
+    {
+      "key": "quickNumber4",
+      "title": "Contatto rapido 4 - numero",
+      "type": "string",
+      "default": "",
+      "group": "Contatti rapidi",
+      "description": "Numero telefonico; lascia vuoto per nascondere il pulsante."
+    }
+  ],
+  "commands": [
+    {
+      "id": "toggleDialer",
+      "title": "Toggle phone dialer"
+    },
+    {
+      "id": "openPhone",
+      "title": "Open native dialer"
+    },
+    {
+      "id": "hangup",
+      "title": "Hang up call"
+    }
+  ],
+  "icon": "icon.png",
+  "minAppVersion": "2026.12.45"
+}
