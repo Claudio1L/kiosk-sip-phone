@@ -3,7 +3,7 @@
   "apiVersion": 1,
   "id": "kiosk-sip-phone",
   "name": "Kiosk SIP Phone",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAndroidSdk": 24,
   "entryClass": "de.eibelucas.kiosksip.nativephone.NativePhonePlugin",
   "description": "SIP phone with quick dial and optional Kiosk Satellite intercom audio. Derived from Kiosk-Satellite-SIP and Kiosk Phone.",
@@ -204,6 +204,22 @@
       "default": "",
       "group": "Contatti rapidi",
       "description": "Numero telefonico; lascia vuoto per nascondere il pulsante."
+    },
+    {
+      "key": "backupPassword",
+      "title": "Password backup",
+      "type": "secret",
+      "default": "",
+      "group": "Backup e ripristino",
+      "description": "Almeno 12 caratteri. Usata per cifrare o aprire il backup e cancellata al termine. Usare una connessione sicura al pannello."
+    },
+    {
+      "key": "backupFile",
+      "title": "Nome file backup",
+      "type": "string",
+      "default": "",
+      "group": "Backup e ripristino",
+      "description": "Il backup viene creato in Download. Per ripristinarlo, carica il file in Download e inserisci qui il suo nome. Richiede Android 8 o successivo e accesso ai file."
     }
   ],
   "commands": [
@@ -221,5 +237,26 @@
     }
   ],
   "icon": "icon.png",
-  "minAppVersion": "2026.12.45"
+  "minAppVersion": "2026.12.45",
+  "buttons": [
+    {
+      "id": "exportBackup",
+      "title": "Crea backup",
+      "label": "Crea",
+      "group": "Backup e ripristino",
+      "description": "Cifra impostazioni, password SIP e chiave interfono. Scarica il file dalla Gestione file, cartella Download."
+    },
+    {
+      "id": "restoreBackup",
+      "title": "Ripristina backup",
+      "label": "Ripristina",
+      "group": "Backup e ripristino",
+      "description": "Legge il file indicato dalla cartella Download e sostituisce le impostazioni del plugin.",
+      "confirm": {
+        "title": "Ripristinare la configurazione?",
+        "message": "Le impostazioni correnti del plugin saranno sostituite.",
+        "confirmLabel": "Ripristina"
+      }
+    }
+  ]
 }

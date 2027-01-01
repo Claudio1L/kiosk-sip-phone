@@ -26,6 +26,7 @@ jobs:
       - name: Verify manifest and audio bridges
         run: |
           python3 tools/test_plugin_contract.py
+          python3 tools/test_backup.py
           python3 tools/test_native.py
           python3 tools/test_intercom_bridge.py
       - name: Build and verify package

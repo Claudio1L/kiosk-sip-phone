@@ -39,6 +39,18 @@ This fork has its own plugin ID, `kiosk-sip-phone`, so it installs separately fr
 
 ## Configuration
 
+### Encrypted settings backup
+
+The **Backup e ripristino** section can save this plugin's settings, including the SIP password and intercom key, into a password-protected `.ksbackup` file. It uses AES-256-GCM and PBKDF2-HMAC-SHA-256 (310,000 iterations) with a fresh random salt and nonce. Use a unique, strong passphrase of at least 12 characters. If it is lost, the backup cannot be restored.
+
+Backups require Android 8 or later and write permission to shared Downloads. If access fails, grant the kiosk app the appropriate file access in Android/Kiosk Satellite settings. The passphrase is entered into the plugin's secret setting and cleared after the operation when possible. A remote-admin connection over HTTP is not encrypted; use a trusted connection when entering credentials. Fleet Management may sync plugin secret settings while the passphrase is set.
+
+1. Enter a passphrase under **Password backup** and press **Crea backup**. A new encrypted file with a unique name is written in the kiosk's Download folder; the setting **Nome file backup** is populated with its name.
+2. Open **Gestione file → Memoria condivisa → Download** and download the `.ksbackup` file to your computer. Keep both the file and passphrase safe.
+3. To restore, upload the file to the target kiosk's Download folder in **Gestione file**. In the plugin settings enter its exact filename and the backup passphrase, then press **Ripristina backup** and confirm. The entire saved plugin configuration, including credentials, replaces the current settings.
+
+Restoring requires no active SIP call. Kiosk-specific values, such as the local SIP port, may need adjustment afterwards. A file with an incorrect password or modified contents is rejected before settings are applied. The file is not an export of other Kiosk Satellite or Home Assistant settings.
+
 In the plugin settings:
 
 1. Enter **SIP server**, **SIP server port**, **SIP username** and **SIP password** from the provider or PBX. The username must currently be numeric. A server port of `5060` is common, but use your provider's actual settings. Set a free **Local SIP port** on the kiosk.
@@ -59,6 +71,7 @@ Requires Python 3, JDK 21, Android SDK Platform 35 and Android Build Tools 35.0.
 
 ```bash
 python3 tools/test_plugin_contract.py
+python3 tools/test_backup.py
 python3 tools/test_native.py
 python3 tools/test_intercom_bridge.py
 python3 tools/build.py --version 1.0.0

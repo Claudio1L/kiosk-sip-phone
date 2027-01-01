@@ -3,6 +3,7 @@ package de.eibelucas.kiosksip.nativephone;
 
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Environment;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
 import android.media.MediaRecorder;
@@ -17,6 +18,8 @@ public final class NativePhonePlugin implements KioskPlugin,FloatingDialer.Actio
     private volatile NativeSipClient client;
     private volatile FloatingDialer view;
     private volatile int generation;
+    private Map<String,Object> settingsSnapshot=Collections.emptyMap();
+    private long settingsRevision;
     private PhoneText text=new PhoneText("English");
     private WakeWordGuard wake;
     private boolean intercomBusy,voiceBusy,preparing;
@@ -77,7 +80,11 @@ public final class NativePhonePlugin implements KioskPlugin,FloatingDialer.Actio
             });
         });}catch(Exception ignored){}
     }
-    public void configure(Map<String,Object> settings){
+    public synchronized void configure(Map<String,Object> settings){
+        Map<String,Object> incoming=settings==null?new HashMap<>():new HashMap<>(settings);
+        Map<String,Object> previous=settingsSnapshot;
+        settingsSnapshot=incoming;settingsRevision++;
+        if(client!=null && samePhoneSettings(previous,incoming))return;
         final int rev=++generation;NativeSipClient old=client;client=null;if(old!=null)old.stop();
         final String server=value(settings,"server",""),password=value(settings,"password",""),extension=value(settings,"extension","100");
         final PhoneText language=new PhoneText(value(settings,"language","English"));
@@ -150,9 +157,61 @@ public final class NativePhonePlugin implements KioskPlugin,FloatingDialer.Actio
         if(payload==null)return;Map<String,Object> copy=new HashMap<>(payload);
         main.post(()->{
             if(host==null)return;
+            if(event.equals("settings.button")){
+                String id=String.valueOf(copy.get("id")),run=String.valueOf(copy.get("run"));
+                if(id.equals("exportBackup")||id.equals("restoreBackup"))backupAction(id,run);
+            }
             if(event.equals("ks.intercom.state")){intercomEvent++;observe("intercom",copy);}
             if(event.equals("ks.voice.state")){voiceEvent++;observe("voice",copy);}
         });
+    }
+    private static boolean samePhoneSettings(Map<String,Object> a,Map<String,Object> b){
+        for(String key:BackupSettings.KEYS)if(!Objects.equals(a.get(key),b.get(key)))return false;
+        return true;
+    }
+    private void backupAction(String id,String run){
+        final PluginHost h=host;
+        if(h==null)return;
+        if(model.active()||preparing){h.setupResult(run,"error","Termina la chiamata prima di continuare.");return;}
+        if(android.os.Build.VERSION.SDK_INT<26){h.setupResult(run,"error","Il backup richiede Android 8 o successivo.");return;}
+        final Map<String,Object> snapshot;final long revision;
+        synchronized(this){snapshot=new HashMap<>(settingsSnapshot);revision=settingsRevision;}
+        final char[] password=value(snapshot,"backupPassword","").toCharArray();
+        if(password.length<12){Arrays.fill(password,'\0');h.setupResult(run,"error","Inserisci una password di almeno 12 caratteri.");return;}
+        if(!h.setupResult(run,"running","Operazione in corso…")){Arrays.fill(password,'\0');return;}
+        Thread worker=new Thread(()->{
+            try{
+                java.io.File directory=Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if(id.equals("exportBackup")){
+                    String filename=BackupFiles.create(directory,snapshot,password,()->host==h&&h.setupResult(run,"running","Salvataggio del file cifrato…"));
+                    synchronized(this){
+                        if(host!=h||settingsRevision!=revision)throw new IllegalStateException("Le impostazioni sono cambiate: ripeti il backup.");
+                        Map<String,Object> changes=new HashMap<>();changes.put("backupFile",filename);changes.put("backupPassword","");
+                        h.updateSettings(changes);settingsSnapshot=new HashMap<>(settingsSnapshot);settingsSnapshot.putAll(changes);settingsRevision++;
+                    }
+                    h.setupResult(run,"success","Creato in Download: "+filename+". Scaricalo da Gestione file.");
+                }else{
+                    Map<String,Object> restored=BackupFiles.read(directory,value(snapshot,"backupFile",""),password);
+                    synchronized(this){
+                        if(host!=h||settingsRevision!=revision)throw new IllegalStateException("Le impostazioni sono cambiate: ripeti il ripristino.");
+                        if(model.active()||preparing)throw new IllegalStateException("Chiamata in corso");
+                        if(!h.setupResult(run,"running","Applicazione impostazioni…"))return;
+                        restored.put("backupPassword","");h.updateSettings(restored);
+                        Map<String,Object> merged=new HashMap<>(settingsSnapshot);merged.putAll(restored);configure(merged);
+                    }
+                    h.setupResult(run,"success","Configurazione ripristinata. Verifica la registrazione SIP.");
+                }
+            }catch(Exception e){
+                try{if(host==h)h.setupResult(run,"error","Operazione non riuscita: controlla password, file e permessi della cartella Download.");}catch(Exception ignored){}
+            }finally{
+                Arrays.fill(password,'\0');
+                synchronized(this){
+                    if(host==h && settingsRevision==revision){
+                        try{Map<String,Object> clear=Collections.<String,Object>singletonMap("backupPassword","");h.updateSettings(clear);settingsSnapshot=new HashMap<>(settingsSnapshot);settingsSnapshot.putAll(clear);settingsRevision++;}catch(Exception ignored){}
+                    }
+                }
+            }
+        },"sip-backup");worker.setDaemon(true);worker.start();
     }
     public void execute(String command,Map<String,Object> args){main.post(()->{
         if(host==null)return;
